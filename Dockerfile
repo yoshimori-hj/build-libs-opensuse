@@ -6,27 +6,23 @@ ARG VTK93=9.3.1
 ARG VTK94=9.4.2
 ARG VTK95=9.5.2
 ARG VTK96=9.6.2
-ARG VTK97=9.7.1
-ARG TRI_13_0=13-0-1
-ARG TRI_13_2=13-2-0
-ARG TRI_13_4=13-4-1
-ARG TRI_14_0=14-0-0
-ARG TRI_14_2=14-2-0
-ARG TRI_14_4=14-4-0
-ARG TRI_15_1=15-1-1
-ARG TRI_16_0=16-0-0
-ARG TRI_16_2=16-2-2
-ARG TRI_17_2=17-2-1
+ARG VTK97=9.7.3
+ARG TRI_13=13-4-1
+ARG TRI_14=14-4-0
+ARG TRI_15=15-1-1
+ARG TRI_16=16-2-2
+ARG TRI_17=17-3-0
 ARG PV_5_12=5.12.0
 ARG PV_5_13=5.13.2
 ARG PV_6_0=6.0.1
+ARG PV_6_1=6.1.0
 ARG LAMMPS_22Jul2025=stable_22Jul2025_update1
 ARG CANTERA_3_0=3.0.1
 ARG CANTERA_3_1=3.1.0
 #ARG NINJA_ARG="-l 4"
-ARG NINJA_ARG="-l 18"
-ARG PYTHON=311
-ARG PYTHONEXEC=/usr/bin/python3.11
+ARG NINJA_ARG="-l 10"
+ARG PYTHON=313
+ARG PYTHONEXEC=/usr/bin/python3.13
 #ARG MIRROR=http://ftp.riken.jp/Linux/opensuse
 ARG OPENMPI=openmpi4 # or openmpi5
 ARG MPI_DIR="/usr/lib64/mpi/gcc/${OPENMPI}"
@@ -43,33 +39,18 @@ FROM opensuse/tumbleweed:latest AS ref
 RUN zypper ref
 RUN zypper dup -y
 
+
 FROM ref AS base
 ARG PYTHON
 ARG OPENMPI
-RUN zypper in -y tar gzip curl cmake ninja clang boost-devel                 \
-                 libtiff-devel patch Mesa-devel                              \
-                 libqt5-qtbase-devel libqt5-linguist-devel                   \
-                 libqt5-qt3d-devel libqt5-qtbase-common-devel                \
-                 libqt5-qtbase-devel libqt5-qtconnectivity-devel             \
-                 libqt5-qtdeclarative-devel libqt5-qtdoc-devel               \
-                 libqt5-qtgamepad-devel libqt5-qtimageformats-devel          \
-                 libqt5-qtlocation-devel libqt5-qtmultimedia-devel           \
-                 libqt5-qtnetworkauth-devel libqt5-qtpdf-devel               \
-                 libqt5-qtquick3d-devel libqt5-qtremoteobjects-devel         \
-                 libqt5-qtscript-devel libqt5-qtscxml-devel                  \
-                 libqt5-qtsensors-devel libqt5-qtserialbus-devel             \
-                 libqt5-qtserialport-devel libqt5-qtspeech-devel             \
-                 libqt5-qtstyleplugins-devel libqt5-qtsvg-devel              \
-                 libqt5-qttools-devel libqt5-qtvirtualkeyboard-devel         \
-                 libqt5-qtwayland-devel libqt5-qtwebchannel-devel            \
-                 libqt5-qtwebengine-devel libqt5-qtwebsockets-devel          \
-                 libqt5-qtx11extras-devel libqt5-qtxmlpatterns-devel \
+RUN zypper in -y tar gzip curl cmake ninja clang boost-devel \
+                 libtiff-devel patch Mesa-devel patterns-kde-devel_qt6 \
                  git libXt-devel libXcursor-devel \
-                 libXmu-devel proj-devel gcc gcc-c++ gcc-fortran gcc7        \
+                 libXmu-devel proj-devel gcc gcc-c++ gcc-fortran gcc7 \
                  gcc7-c++ gcc7-fortran gcc13 gcc13-c++ gcc13-fortran \
-                 python${PYTHON}-devel tbb-devel \
-                 ${OPENMPI}-devel blas-devel cblas-devel netcdf-devel        \
-                 openblas-common-devel lapack-devel lapacke-devel            \
+                 python${PYTHON}-devel python${PYTHON}-setuptools \
+                 ${OPENMPI}-devel tbb-devel blas-devel cblas-devel \
+                 netcdf-devel openblas-common-devel lapack-devel lapacke-devel \
                  hdf5-${OPENMPI}-devel hdf5-devel yaml-cpp-devel
 
 FROM ref AS git
@@ -140,54 +121,29 @@ ARG VTK97
 RUN cd /opt/src/vtk && git checkout v${VTK97} && \
     git submodule update --init --recursive
 
-FROM trilinossrc AS trilinossrc-13-0
-ARG TRI_13_0
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_13_0} && \
+FROM trilinossrc AS trilinossrc-13
+ARG TRI_13
+RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_13} && \
     git submodule update --init --recursive
 
-FROM trilinossrc AS trilinossrc-13-2
-ARG TRI_13_2
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_13_2} && \
+FROM trilinossrc AS trilinossrc-14
+ARG TRI_14
+RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_14} && \
     git submodule update --init --recursive
 
-FROM trilinossrc AS trilinossrc-13-4
-ARG TRI_13_4
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_13_4} && \
+FROM trilinossrc AS trilinossrc-15
+ARG TRI_15
+RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_15} && \
     git submodule update --init --recursive
 
-FROM trilinossrc AS trilinossrc-14-0
-ARG TRI_14_0
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_14_0} && \
+FROM trilinossrc AS trilinossrc-16
+ARG TRI_16
+RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_16} && \
     git submodule update --init --recursive
 
-FROM trilinossrc AS trilinossrc-14-2
-ARG TRI_14_2
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_14_2} && \
-    git submodule update --init --recursive
-
-FROM trilinossrc AS trilinossrc-14-4
-ARG TRI_14_4
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_14_4} && \
-    git submodule update --init --recursive
-
-FROM trilinossrc AS trilinossrc-15-1
-ARG TRI_15_1
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_15_1} && \
-    git submodule update --init --recursive
-
-FROM trilinossrc AS trilinossrc-16-0
-ARG TRI_16_0
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_16_0} && \
-    git submodule update --init --recursive
-
-FROM trilinossrc AS trilinossrc-16-2
-ARG TRI_16_2
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_16_2} && \
-    git submodule update --init --recursive
-
-FROM trilinossrc AS trilinossrc-17-2
-ARG TRI_17_2
-RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_17_2} && \
+FROM trilinossrc AS trilinossrc-17
+ARG TRI_17
+RUN cd /opt/src/Trilinos && git checkout trilinos-release-${TRI_17} && \
     git submodule update --init --recursive
 
 FROM pvsrc AS pvsrc-5-12
@@ -203,6 +159,11 @@ RUN cd /opt/src/paraview && git checkout v${PV_5_13} && \
 FROM pvsrc AS pvsrc-6-0
 ARG PV_6_0
 RUN cd /opt/src/paraview && git checkout v${PV_6_0} && \
+    git submodule update --init --recursive
+
+FROM pvsrc AS pvsrc-6-1
+ARG PV_6_1
+RUN cd /opt/src/paraview && git checkout v${PV_6_1} && \
     git submodule update --init --recursive
 
 FROM lammpssrc AS lammpssrc-22jul2025
@@ -451,6 +412,35 @@ RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
     -DCMAKE_INSTALL_PREFIX=/opt/VTK/${VTK82}-ompi ${VTK82ARGS} -G Ninja && \
     ninja ${NINJA_ARG} && ninja install
 
+FROM base AS pv-6-1
+ARG PV_6_1
+ARG USE_OMPI
+ARG NINJA_ARGS
+ARG PYTHONEXEC
+ARG PV_6_1_ARGS="\
+    -DCMAKE_C_COMPILER=gcc \
+    -DCMAKE_CXX_COMPILER=g++ \
+    -DCMAKE_Fortran_COMPILER=gfortran \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DPython3_EXECUTABLE=${PYTHONEXEC} \
+    -DPARAVIEW_BUILD_SHARED_LIBS=ON \
+    -DVTK_MODULE_USE_EXTERNAL_VTK_libproj=ON \
+    -DVTK_MODULE_USE_EXTERNAL_VTK_hdf5=ON \
+    -DVTK_MODULE_USE_EXTERNAL_VTK_netcdf=ON \
+    -DPARAVIEW_USE_MPI=ON \
+    -DPARAVIEW_USE_PYTHON=ON \
+    -DPARAVIEW_BUILD_ALL_MODULES=ON"
+WORKDIR /opt
+ARG P1="ParaView-6.0.0-EnSightGoldReaderMaxPartId.patch"
+COPY --from=pvsrc-6-1 /opt/src/paraview /opt/src/paraview
+COPY ${P1} /opt
+RUN cd src/paraview && patch -p1 --fuzz=0 < /opt/${P1}
+RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
+    export MPI_HOME="$MPI_DIR" && \
+    cmake -S ../src/paraview -B . \
+    -DCMAKE_INSTALL_PREFIX=/opt/paraview/${PV_6_1}-ompi ${PV_6_1_ARGS} -G Ninja && \
+    ninja ${NINJA_ARGS} && ninja install
+
 FROM base AS pv-6-0
 ARG PV_6_0
 ARG USE_OMPI
@@ -532,12 +522,12 @@ RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
     -DCMAKE_INSTALL_PREFIX=/opt/paraview/${PV_5_12}-ompi ${PV_5_12_ARGS} -G Ninja && \
     ninja ${NINJA_ARGS} && ninja install
 
-FROM base AS tri-13-4
-ARG TRI_13_4
+FROM base AS tri-13
+ARG TRI_13
 ARG USE_OMPI
 ARG MPI_DIR
 ARG NINJA_ARG
-ARG TRI_13_4_ARGS="\
+ARG TRI_13_ARGS="\
     -DBUILD_SHARED_LIBS=ON \
     -DCMAKE_C_COMPILER=mpicc \
     -DCMAKE_CXX_COMPILER=mpic++ \
@@ -549,11 +539,16 @@ ARG TRI_13_4_ARGS="\
     -DMPI_BASE_DIR=${MPI_DIR} \
     -DMPI_USE_COMPILER_WRAPPERS=OFF \
     -DTrilinos_ENABLE_Kokkos=ON \
+    -DTrilinos_ENABLE_KokkosKernels=ON \
     -DTrilinos_ENABLE_Teuchos=ON \
-    -DTrilinos_ENABLE_Zoltan2Core=ON"
+    -DTrilinos_ENABLE_Zoltan2Core=ON \
+    -DTrilinos_ENABLE_OpenMP=ON \
+    -DKokkos_ENABLE_SERIAL=ON \
+    -DKokkos_ENABLE_OPENMP=ON \
+    -DTpetra_INST_OPENMP=ON"
 ARG P1="Trilinos-11676.patch"
 WORKDIR /opt
-COPY --from=trilinossrc-13-4 /opt/src/Trilinos /opt/src/Trilinos
+COPY --from=trilinossrc-13 /opt/src/Trilinos /opt/src/Trilinos
 COPY ${P1} /opt
 RUN cd src/Trilinos && patch -p1 --fuzz=0 < /opt/${P1}
 RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
@@ -561,16 +556,16 @@ RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
     export OMPI_CXX=g++-7 && \
     export MPI_HOME="$MPI_DIR" && \
     cmake -S ../src/Trilinos -B . \
-    -DCMAKE_INSTALL_PREFIX=/opt/trilinos/${TRI_13_4}-ompi ${TRI_13_4_ARGS} \
+    -DCMAKE_INSTALL_PREFIX=/opt/trilinos/${TRI_13}-ompi ${TRI_13_ARGS} \
     -G Ninja && \
     ninja ${NINJA_ARG} && ninja install
 
-FROM base AS tri-16-2
-ARG TRI_16_2
+FROM base AS tri-16
+ARG TRI_16
 ARG USE_OMPI
 ARG MPI_DIR
 ARG NINJA_ARG
-ARG TRI_16_2_ARGS="\
+ARG TRI_16_ARGS="\
     -DBUILD_SHARED_LIBS=ON \
     -DCMAKE_C_COMPILER=mpicc \
     -DCMAKE_CXX_COMPILER=mpic++ \
@@ -582,27 +577,31 @@ ARG TRI_16_2_ARGS="\
     -DTPL_ENABLE_LAPACK=ON \
     -DMPI_USE_COMPILER_WRAPPERS=OFF \
     -DTrilinos_ENABLE_Kokkos=ON \
+    -DTrilinos_ENABLE_KokkosKernels=ON \
     -DTrilinos_ENABLE_Teuchos=ON \
-    -DTrilinos_ENABLE_Zoltan2Core=ON"
+    -DTrilinos_ENABLE_Zoltan2Core=ON \
+    -DKokkos_ENABLE_SERIAL=ON \
+    -DKokkos_ENABLE_OPENMP=ON \
+    -DKokkos_ENABLE_THREADS=ON"
 WORKDIR /opt
-COPY --from=trilinossrc-16-2 /opt/src/Trilinos /opt/src/Trilinos
+COPY --from=trilinossrc-16 /opt/src/Trilinos /opt/src/Trilinos
 RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
     export OMPI_CC=gcc-13 && \
     export OMPI_CXX=g++-13 && \
     export OMPI_FC=gfortran-13 && \
     export MPI_HOME="$MPI_DIR" && \
     cmake -S ../src/Trilinos -B . \
-    -DCMAKE_INSTALL_PREFIX=/opt/trilinos/${TRI_16_2}-ompi ${TRI_16_2_ARGS} \
+    -DCMAKE_INSTALL_PREFIX=/opt/trilinos/${TRI_16}-ompi ${TRI_16_ARGS} \
     -DMPI_BASE_DIR=${MPI_DIR} \
     -G Ninja && \
     ninja ${NINJA_ARG} && ninja install
 
-FROM base AS tri-17-2
-ARG TRI_17_2
+FROM base AS tri-17
+ARG TRI_17
 ARG USE_OMPI
 ARG MPI_DIR
 ARG NINJA_ARG
-ARG TRI_17_2_ARGS="\
+ARG TRI_17_ARGS="\
     -DBUILD_SHARED_LIBS=ON \
     -DCMAKE_C_COMPILER=mpicc \
     -DCMAKE_CXX_COMPILER=mpic++ \
@@ -614,17 +613,21 @@ ARG TRI_17_2_ARGS="\
     -DTPL_ENABLE_LAPACK=ON \
     -DMPI_USE_COMPILER_WRAPPERS=OFF \
     -DTrilinos_ENABLE_Kokkos=ON \
+    -DTrilinos_ENABLE_KokkosKernels=ON \
     -DTrilinos_ENABLE_Teuchos=ON \
-    -DTrilinos_ENABLE_Zoltan2Core=ON"
+    -DTrilinos_ENABLE_Zoltan2Core=ON \
+    -DKokkos_ENABLE_SERIAL=ON \
+    -DKokkos_ENABLE_OPENMP=ON \
+    -DKokkos_ENABLE_THREADS=ON"
 WORKDIR /opt
-COPY --from=trilinossrc-17-2 /opt/src/Trilinos /opt/src/Trilinos
+COPY --from=trilinossrc-17 /opt/src/Trilinos /opt/src/Trilinos
 RUN ${USE_OMPI} && mkdir build-ompi && cd build-ompi && \
     export OMPI_CC=gcc-13 && \
     export OMPI_CXX=g++-13 && \
     export OMPI_FC=gfortran-13 && \
     export MPI_HOME="$MPI_DIR" && \
     cmake -S ../src/Trilinos -B . \
-    -DCMAKE_INSTALL_PREFIX=/opt/trilinos/${TRI_17_2}-ompi ${TRI_17_2_ARGS} \
+    -DCMAKE_INSTALL_PREFIX=/opt/trilinos/${TRI_17}-ompi ${TRI_17_ARGS} \
     -DMPI_BASE_DIR=${MPI_DIR} \
     -G Ninja && \
     ninja ${NINJA_ARG} && ninja install
@@ -667,7 +670,7 @@ ARG CANTERA_3_0_ARGS="-j8 \
     system_yamlcpp=y"
 WORKDIR /opt
 COPY --from=canterasrc-3-0 /opt/src/cantera /opt/src/cantera
-RUN ${PYTHONEXEC} -m venv build-cantera && \
+RUN ${PYTHONEXEC} -m venv --system-site-packages build-cantera && \
     source build-cantera/bin/activate && \
     pip install scons numpy Cython wheel ruamel.yaml && \
     cd /opt/src/cantera && \
@@ -683,7 +686,7 @@ ARG CANTERA_3_1_ARGS="-j8 \
     system_yamlcpp=y"
 WORKDIR /opt
 COPY --from=canterasrc-3-1 /opt/src/cantera /opt/src/cantera
-RUN ${PYTHONEXEC} -m venv build-cantera && \
+RUN ${PYTHONEXEC} -m venv --system-site-packages build-cantera && \
     source build-cantera/bin/activate && \
     pip install scons numpy Cython wheel ruamel.yaml packaging && \
     cd /opt/src/cantera && \
@@ -700,12 +703,9 @@ ARG VTK94
 ARG VTK95
 ARG VTK96
 ARG VTK97
-ARG TRI_13_0
-ARG TRI_13_2
-ARG TRI_13_4
-ARG TRI_16_0
-ARG TRI_16_2
-ARG TRI_17_2
+ARG TRI_13
+ARG TRI_16
+ARG TRI_17
 ARG PV_5_12
 ARG PV_5_13
 ARG PV_6_0
@@ -714,15 +714,15 @@ ARG CANTERA_3_0
 ARG CANTERA_3_1
 COPY --from=vtk82 /opt/VTK/${VTK82}-ompi /opt/VTK/${VTK82}-ompi
 COPY --from=vtk91 /opt/VTK/${VTK91}-ompi /opt/VTK/${VTK91}-ompi
-COPY --from=vtk92 /opt/VTK/${VTK92}-ompi /opt/VTK/${VTK92}-ompi
+#COPY --from=vtk92 /opt/VTK/${VTK92}-ompi /opt/VTK/${VTK92}-ompi
 #COPY --from=vtk93 /opt/VTK/${VTK93}-ompi /opt/VTK/${VTK93}-ompi
 #COPY --from=vtk94 /opt/VTK/${VTK94}-ompi /opt/VTK/${VTK94}-ompi
 #COPY --from=vtk95 /opt/VTK/${VTK95}-ompi /opt/VTK/${VTK95}-ompi
 COPY --from=vtk96 /opt/VTK/${VTK96}-ompi /opt/VTK/${VTK96}-ompi
 COPY --from=vtk97 /opt/VTK/${VTK97}-ompi /opt/VTK/${VTK97}-ompi
-COPY --from=tri-13-4 /opt/trilinos/${TRI_13_4}-ompi /opt/trilinos/${TRI_13_4}-ompi
-COPY --from=tri-16-2 /opt/trilinos/${TRI_16_2}-ompi /opt/trilinos/${TRI_16_2}-ompi
-COPY --from=tri-17-2 /opt/trilinos/${TRI_17_2}-ompi /opt/trilinos/${TRI_17_2}-ompi
+COPY --from=tri-13 /opt/trilinos/${TRI_13}-ompi /opt/trilinos/${TRI_13}-ompi
+COPY --from=tri-16 /opt/trilinos/${TRI_16}-ompi /opt/trilinos/${TRI_16}-ompi
+COPY --from=tri-17 /opt/trilinos/${TRI_17}-ompi /opt/trilinos/${TRI_17}-ompi
 #COPY --from=pv-5-13 /opt/paraview/${PV_5_13}-ompi /opt/paraview/${PV_5_13}-ompi
 #COPY --from=pv-6-0 /opt/paraview/${PV_6_0}-ompi /opt/paraview/${PV_6_0}-ompi
 #COPY --from=lammps-22jul2025 /opt/lammps/${LAMMPS_22Jul2025}-ompi \
